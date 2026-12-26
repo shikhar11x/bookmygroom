@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>BookMyGroom: booking software for premium salons</title>
+    <link rel="icon" type="image/png" href="screenshots/logo_mark.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAF6EF;
+            --surface: #F2EBDF;
+            --fg: #0E0D0C;
+            --muted: #6E6357;
+            --line: #E4D9C7;
+            --gold: #C9A96E;
+            --gold-d: #9E7F47;
+            --ink: #0E0D0C;
+            --char: #1A1816;
+            --ivory: #FAF6EF;
+            color-scheme: light
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #141211;
+                --surface: #1D1A18;
+                --fg: #F4EEE3;
+                --muted: #A89C8C;
+                --line: #2E2925;
+                --gold-d: #C9A96E;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #141211;
+            --surface: #1D1A18;
+            --fg: #F4EEE3;
+            --muted: #A89C8C;
+            --line: #2E2925;
+            --gold-d: #C9A96E;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font: 400 16px/1.6 Inter, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 500;
+            margin: 0;
+            line-height: 1.1;
+            letter-spacing: -.015em
+        }
+
+        h2 em {
+            font-style: italic;
+            color: var(--gold-d)
+        }
+
+        a {
+            color: inherit
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px
+        }
+
+        .wrap {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            transition: box-shadow .3s, background .3s;
+            will-change: transform
+        }
+
+        .btn.gold {
+            background: var(--gold);
+            color: var(--ink)
+        }
+
+        .btn.gold:hover {
+            box-shadow: 0 12px 34px rgba(201, 169, 110, .4)
+        }
+
+        .btn.line {
+            border: 1.2px solid currentColor
+        }
+
+        .btn.line:hover {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        #bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 100%;
+            background: var(--gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            z-index: 60
+        }
+
+        /* nav */
+        nav {
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 50;
+            transition: background .3s, border-color .3s;
+            border-bottom: 1px solid transparent;
+            padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        nav.solid {
+            background: rgba(14, 13, 12, .82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-color: #2c2722
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            color: var(--ivory)
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none
+        }
+
+        .mono {
+            width: 34px;
+            height: 34px;
+            border: 1.2px solid var(--gold);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: var(--ink)
+        }
+
+        .mono img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain
+        }
+
+        nav .links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            font-size: 14px;
+            color: #cfc5b6
+        }
+
+        nav .links a {
+            text-decoration: none;
+            transition: color .2s
+        }
+
+        nav .links a:not(.btn):hover {
+            color: var(--gold)
+        }
+
+        /* hero */
+        .hero {
+            background: radial-gradient(900px 560px at 75% 35%, #2e261d 0, var(--ink) 66%);
+            color: var(--ivory);
+            overflow: hidden;
+            position: relative;
+            --mx: 70%;
+            --my: 40%
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(420px circle at var(--mx) var(--my), rgba(201, 169, 110, .16), transparent 70%);
+            pointer-events: none
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .07;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.05fr;
+            gap: 40px;
+            align-items: center;
+            padding: 150px 0 110px;
+            position: relative;
+            z-index: 1
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6.2vw, 74px)
+        }
+
+        .hero h1 .l {
+            display: block;
+            overflow: hidden;
+            padding-bottom: .08em
+        }
+
+        .hero h1 .l span {
+            display: inline-block;
+            transform: translateY(110%);
+            animation: rise 1s cubic-bezier(.2, .8, .2, 1) forwards
+        }
+
+        .hero h1 .l:nth-child(2) span {
+            animation-delay: .12s
+        }
+
+        .hero h1 .l:nth-child(3) span {
+            animation-delay: .24s;
+            font-style: italic;
+            color: var(--gold)
+        }
+
+        @keyframes rise {
+            to {
+                transform: none
+            }
+        }
+
+        .fade {
+            opacity: 0;
+            transform: translateY(16px);
+            animation: up .8s .55s ease forwards
+        }
+
+        .fade.d2 {
+            animation-delay: .75s
+        }
+
+        .fade.d3 {
+            animation-delay: .95s
+        }
+
+        @keyframes up {
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .hero p.lead {
+            font-size: 18px;
+            color: #cfc5b6;
+            max-width: 46ch;
+            margin: 24px 0 32px
+        }
+
+        .cta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .built {
+            margin-top: 44px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 13px;
+            color: #8d8374
+        }
+
+        .built span {
+            border: 1px solid #3a342d;
+            border-radius: 100px;
+            padding: 5px 14px;
+            color: #cfc5b6
+        }
+
+        /* realistic phone */
+        .stage {
+            position: relative;
+            height: 620px;
+            perspective: 1400px
+        }
+
+        .hp {
+            position: absolute;
+            animation: float 7s ease-in-out infinite;
+            transform: translateY(var(--py, 0px))
+        }
+
+        .hp.a {
+            left: 2%;
+            top: 70px;
+            z-index: 1;
+            animation-delay: -2s
+        }
+
+        .hp.b {
+            right: 0;
+            top: 0;
+            z-index: 2
+        }
+
+        .hp::after {
+            content: "";
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            bottom: -34px;
+            height: 30px;
+            background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+            filter: blur(6px);
+            z-index: -1
+        }
+
+        @keyframes float {
+            50% {
+                translate: 0 -14px
+            }
+        }
+
+        .phone {
+            --w: 250px;
+            width: var(--w);
+            aspect-ratio: 9/19.3;
+            position: relative;
+            border-radius: calc(var(--w)*.2);
+            padding: 3px;
+            background: linear-gradient(145deg, #8a8378 0%, #3b3631 18%, #15130f 45%, #4d473f 70%, #9b9487 100%);
+            box-shadow: 0 40px 70px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08) inset;
+            transform: rotate(var(--r, 0deg)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+            transition: transform .25s ease-out;
+            transform-style: preserve-3d
+        }
+
+        .phone::before,
+        .phone::after {
+            content: "";
+            position: absolute;
+            width: 3px;
+            border-radius: 2px;
+            background: linear-gradient(#6b655c, #2a2623)
+        }
+
+        .phone::before {
+            left: -3px;
+            top: 18%;
+            height: 11%;
+            box-shadow: 0 calc(var(--w)*.2) 0 #4a453f
+        }
+
+        .phone::after {
+            right: -3px;
+            top: 26%;
+            height: 16%
+        }
+
+        .bezel {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: calc(var(--w)*.2 - 3px);
+            padding: calc(var(--w)*.03);
+            position: relative
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            border-radius: calc(var(--w)*.17);
+            overflow: hidden;
+            position: relative;
+            background: var(--ivory);
+            container-type: inline-size;
+            color: #0E0D0C
+        }
+
+        .screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(115deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 38%);
+            z-index: 9
+        }
+
+        .island {
+            position: absolute;
+            top: calc(var(--w)*.05);
+            left: 50%;
+            translate: -50% 0;
+            width: 30%;
+            height: calc(var(--w)*.075);
+            background: #000;
+            border-radius: 20px;
+            z-index: 10
+        }
+
+        .island::after {
+            content: "";
+            position: absolute;
+            right: 12%;
+            top: 50%;
+            translate: 0 -50%;
+            width: 18%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #2a3a5a, #05070d)
+        }
+
+        .homebar {
+            position: absolute;
+            bottom: 1.8cqw;
+            left: 50%;
+            translate: -50% 0;
+            width: 34cqw;
+            height: 1.2cqw;
+            border-radius: 2cqw;
+            background: #0E0D0C;
+            opacity: .85;
+            z-index: 10
+        }
+
+        .screen img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            z-index: 5
+        }
+
+        .mock {
+            position: absolute;
+            inset: 0;
+            padding: 0 5cqw
+        }
+
+        .sb {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 12cqw;
+            padding: 5cqw 3cqw 0;
+            font-size: 3.4cqw;
+            font-weight: 600
+        }
+
+        .sb i {
+            display: inline-block;
+            width: 7cqw;
+            height: 3cqw;
+            border: .5cqw solid currentColor;
+            border-radius: 1cqw
+        }
+
+        .eyebrow {
+            font-size: 2.6cqw;
+            letter-spacing: .14em;
+            color: #6E6357;
+            margin-top: 3cqw
+        }
+
+        .mock h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 8cqw;
+            margin: 1cqw 0 0;
+            line-height: 1.1
+        }
+
+        .pill {
+            margin-top: 3.5cqw;
+            background: #F2EBDF;
+            border-radius: 20cqw;
+            padding: 3cqw 4cqw;
+            font-size: 3.2cqw;
+            color: #6E6357
+        }
+
+        .card {
+            margin-top: 3.5cqw;
+            border-radius: 6cqw;
+            height: 42cqw;
+            background: radial-gradient(circle at 70% 30%, #5a4a30, #1a1816 70%);
+            color: #FAF6EF;
+            padding: 5cqw;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end
+        }
+
+        .card small {
+            font-size: 2.4cqw;
+            letter-spacing: .14em;
+            color: #C9A96E
+        }
+
+        .card b {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 6cqw;
+            line-height: 1.15;
+            margin: 1cqw 0 2.5cqw
+        }
+
+        .card u {
+            text-decoration: none;
+            align-self: flex-start;
+            background: #C9A96E;
+            color: #0E0D0C;
+            font-size: 3cqw;
+            font-weight: 600;
+            padding: 2cqw 4cqw;
+            border-radius: 10cqw
+        }
+
+        .ph {
+            display: grid;
+            place-items: center;
+            height: 100%;
+            text-align: center;
+            color: #6E6357;
+            font-size: 3.6cqw;
+            padding: 8cqw;
+            background: repeating-linear-gradient(135deg, #F2EBDF 0 3cqw, #EFE6D7 3cqw 6cqw)
+        }
+
+        /* ticker */
+        .ticker {
+            background: var(--gold);
+            color: var(--ink);
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 14px 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 19px
+        }
+
+        .ticker div {
+            display: inline-block;
+            animation: tick 38s linear infinite
+        }
+
+        .ticker:hover div {
+            animation-play-state: paused
+        }
+
+        .ticker span {
+            margin: 0 22px
+        }
+
+        .ticker i {
+            font-style: normal;
+            font-size: 11px;
+            opacity: .6
+        }
+
+        @keyframes tick {
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        section {
+            padding: 110px 0
+        }
+
+        .intro {
+            max-width: 640px
+        }
+
+        .intro h2 {
+            font-size: clamp(32px, 4.2vw, 52px)
+        }
+
+        .intro p {
+            color: var(--muted);
+            margin: 18px 0 0;
+            font-size: 17px
+        }
+
+        .rv {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .rv.in {
+            opacity: 1;
+            transform: none
+        }
+
+        /* sticky showcase */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 40px;
+            align-items: start
+        }
+
+        .fi {
+            min-height: 78vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: .32;
+            transition: opacity .5s, transform .5s;
+            transform: translateX(-8px);
+            max-width: 460px
+        }
+
+        .fi.on {
+            opacity: 1;
+            transform: none
+        }
+
+        .fi .n {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--gold-d);
+            font-size: 18px;
+            margin-bottom: 10px
+        }
+
+        .fi h3 {
+            font-size: clamp(26px, 3vw, 38px)
+        }
+
+        .fi p {
+            color: var(--muted);
+            margin: 14px 0 0;
+            font-size: 17px
+        }
+
+        .fi .mshot {
+            display: none
+        }
+
+        .feat-stage {
+            position: sticky;
+            top: max(72px, calc(50vh - 340px));
+            display: grid;
+            place-items: center;
+            padding: 20px 0
+        }
+
+        .feat-stage::before {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 169, 110, .3), transparent 68%);
+            filter: blur(10px)
+        }
+
+        .feat-stage .phone {
+            --w: min(290px, calc((100vh - 150px)/2.145));
+            --r: 0deg;
+            position: relative
+        }
+
+        .feat-stage .screen img {
+            opacity: 0;
+            transform: scale(1.04);
+            transition: opacity .6s ease, transform .8s ease
+        }
+
+        .feat-stage .screen img.on {
+            opacity: 1;
+            transform: none
+        }
+
+        /* how */
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-top: 56px;
+            position: relative
+        }
+
+        .flow::before,
+        .flow::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 22px;
+            height: 1px;
+            background: var(--line)
+        }
+
+        .flow::after {
+            background: var(--gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 1.8s .2s ease
+        }
+
+        .flow.in::after {
+            transform: scaleX(1)
+        }
+
+        .step {
+            padding: 0 24px 0 0;
+            position: relative
+        }
+
+        .step b {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 1px solid var(--gold);
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--gold-d);
+            font-weight: 500;
+            position: relative;
+            z-index: 1
+        }
+
+        .step h3 {
+            font-size: 20px;
+            margin: 18px 0 8px
+        }
+
+        .step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px
+        }
+
+        /* trust */
+        .trust {
+            background: var(--ink);
+            color: var(--ivory)
+        }
+
+        .trust .intro p {
+            color: #b9ae9e
+        }
+
+        .tg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin-top: 56px;
+            background: #2c2722;
+            border: 1px solid #2c2722;
+            border-radius: 22px;
+            overflow: hidden
+        }
+
+        .tg div {
+            background: var(--ink);
+            padding: 34px 30px;
+            position: relative;
+            transition: background .4s
+        }
+
+        .tg div::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(260px circle at var(--x, 50%) var(--y, 0), rgba(201, 169, 110, .14), transparent 70%);
+            opacity: 0;
+            transition: opacity .3s
+        }
+
+        .tg div:hover::before {
+            opacity: 1
+        }
+
+        .tg svg {
+            width: 26px;
+            height: 26px;
+            stroke: var(--gold);
+            fill: none;
+            stroke-width: 1.5;
+            margin-bottom: 18px;
+            position: relative
+        }
+
+        .tg strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 21px;
+            margin-bottom: 6px;
+            position: relative
+        }
+
+        .tg span {
+            color: #b9ae9e;
+            font-size: 15px;
+            position: relative
+        }
+
+        /* faq */
+        .faq {
+            max-width: 760px;
+            margin-top: 40px;
+            border-top: 1px solid var(--line)
+        }
+
+        .faq details {
+            border-bottom: 1px solid var(--line)
+        }
+
+        .faq summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 22px 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center
+        }
+
+        .faq summary::-webkit-details-marker {
+            display: none
+        }
+
+        .faq summary::after {
+            content: "+";
+            font-family: Inter;
+            font-size: 26px;
+            color: var(--gold-d);
+            transition: transform .35s
+        }
+
+        .faq details[open] summary::after {
+            transform: rotate(45deg)
+        }
+
+        .faq details p {
+            margin: 0 0 24px;
+            color: var(--muted);
+            max-width: 60ch
+        }
+
+        .final {
+            background: radial-gradient(700px 360px at 50% 120%, rgba(201, 169, 110, .22), transparent 70%), var(--char);
+            color: var(--ivory);
+            text-align: center
+        }
+
+        .final h2 {
+            font-size: clamp(32px, 4.8vw, 56px);
+            max-width: 20ch;
+            margin: 0 auto
+        }
+
+        .final p {
+            color: #b9ae9e;
+            margin: 18px auto 32px;
+            max-width: 48ch
+        }
+
+        footer {
+            border-top: 1px solid rgba(201, 169, 110, .24);
+            background: radial-gradient(700px 260px at 85% 0, rgba(201, 169, 110, .1), transparent 70%), var(--ink);
+            color: #a89d8e;
+            font-size: 14px;
+            padding: 44px 0 22px
+        }
+
+        footer a {
+            color: inherit;
+            text-decoration: none;
+            transition: color .2s
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px
+        }
+
+        .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .footer-mark {
+            display: block;
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(201, 169, 110, .6);
+            border-radius: 12px;
+            background: var(--ink);
+            object-fit: contain
+        }
+
+        .footer-brand-copy {
+            display: grid;
+            gap: 2px
+        }
+
+        .footer-brand-copy strong {
+            color: var(--ivory);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 19px;
+            font-weight: 500
+        }
+
+        .footer-brand-copy small {
+            color: #8d8374;
+            font-size: 12px
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: clamp(20px, 4vw, 42px)
+        }
+
+        .footer-link {
+            color: #d3c8b8
+        }
+
+        .made-by {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .made-by-label {
+            color: #8d8374;
+            font-size: 12px;
+            letter-spacing: .04em;
+            text-transform: uppercase
+        }
+
+        .made-by a {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ivory);
+            font-weight: 500
+        }
+
+        .made-by img {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            object-fit: cover
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 30px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, .09);
+            color: #776e63;
+            font-size: 12px
+        }
+
+        @media (max-width:860px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                padding-top: 120px
+            }
+
+            .stage {
+                height: 520px
+            }
+
+            .phone {
+                --w: 200px
+            }
+
+            .hp.a {
+                left: 0
+            }
+
+            nav .links a.hide {
+                display: none
+            }
+
+            section {
+                padding: 76px 0
+            }
+
+            .feat-grid {
+                grid-template-columns: 1fr;
+                gap: 0
+            }
+
+            .feat-stage {
+                display: none
+            }
+
+            .fi {
+                min-height: 0;
+                opacity: 1;
+                transform: none;
+                padding: 36px 0;
+                max-width: none
+            }
+
+            .fi .mshot {
+                display: grid;
+                place-items: center;
+                margin-top: 28px
+            }
+
+            .fi .mshot .phone {
+                --w: 210px;
+                --r: 0deg
+            }
+
+            .flow {
+                grid-template-columns: 1fr 1fr;
+                row-gap: 36px
+            }
+
+            .flow::before,
+            .flow::after {
+                display: none
+            }
+
+            .tg {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media (max-width:560px) {
+            footer {
+                padding: 34px 0 20px
+            }
+
+            .footer-main {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 22px
+            }
+
+            .footer-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 16px
+            }
+
+            .made-by-label {
+                display: none
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 6px;
+                margin-top: 24px
+            }
+        }
+
+        @media (max-width:480px) {
+            .flow {
+                grid-template-columns: 1fr
+            }
+
+            .stage {
+                height: 470px
+            }
+
+            .phone {
+                --w: 170px
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important
+            }
+
+            .hero h1 .l span,
+            .fade,
+            .rv {
+                opacity: 1;
+                transform: none
+            }
+
+            .fi {
+                opacity: 1
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bar"></div>
+
+    <nav id="nav">
+        <div class="wrap">
+            <a class="logo" href="#top"><span class="mono"><img src="screenshots/logo_mark.png"
+                        alt=""></span>BookMyGroom</a>
+            <div class="links">
+                <a class="hide" href="#platform">Platform</a><a class="hide" href="#how">How it works</a><a class="hide"
+                    href="#faq">FAQ</a>
+                <a class="btn gold" href="#demo" style="padding:10px 20px">Request a demo</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero" id="top">
+        <div class="wrap hero-grid">
+            <div>
+                <h1><span class="l"><span>Your chair, booked</span></span><span class="l"><span>before the
+                            guest</span></span><span class="l"><span>walks in.</span></span></h1>
+                <p class="lead fade">BookMyGroom gives your salon a branded booking app, online payments, QR check-in
+                    and a live queue, so the front desk runs itself.</p>
+                <div class="cta fade d2"><a class="btn gold" href="#demo">Request a demo</a><a class="btn line"
+                        href="#platform">See the app</a></div>
+                <div class="built fade d3">Built on
+                    <span>Flutter</span><span>Supabase</span><span>Razorpay</span><span>Firebase</span>
+                </div>
+            </div>
+
+            <div class="stage" id="stage" aria-label="App preview">
+                <div class="hp a">
+                    <div class="phone" style="--r:-6deg">
+                        <div class="bezel">
+                            <div class="screen">
+                                <div class="island"></div>
+                                <div class="mock">
+                                    <div class="sb"><span>9:41</span><i></i></div>
+                                    <div class="eyebrow">GOOD MORNING</div>
+                                    <h4>Find your look</h4>
+                                    <div class="pill">Search haircuts, facials, stylists</div>
+                                    <div class="card"><small>THE SEASONAL EDIT</small><b>Refresh your look this
+                                            season</b><u>Explore services</u></div>
+                                </div>
+                                <div class="homebar"></div>
+                                <img src="screenshots/home.png" alt="BookMyGroom home screen"
+                                    onerror="this.remove()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hp b">
+                    <div class="phone" style="--r:5deg">
+                        <div class="bezel">
+                            <div class="screen">
+                                <div class="island"></div>
+                                <div class="ph">Booking time slots</div>
+                                <div class="homebar"></div>
+                                <img src="screenshots/BookingTimeSlot.png" alt="BookMyGroom booking time slots"
+                                    onerror="this.remove()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+        <div id="tk"></div>
+    </div>
+
+    <section id="platform">
+        <div class="wrap">
+            <div class="intro rv">
+                <h2>One platform for the guest and <em>the front desk</em></h2>
+                <p>Scroll through the journey. Guests book and pay in a few taps, and your team sees who is arriving,
+                    who is next and what is owed.</p>
+            </div>
+            <div class="feat-grid">
+                <div class="feat-list" id="flist">
+                    <article class="fi" data-src="screenshots/explore.png" data-alt="Explore services">
+                        <div class="n">Discover</div>
+                        <h3>Find the right service</h3>
+                        <p>Eight categories, search, and multi-select with a live total of price and duration.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/appointment.png" data-alt="Choose a stylist and time">
+                        <div class="n">Book</div>
+                        <h3>The right stylist, the right time</h3>
+                        <p>Pick a stylist or any available one, then a day and a slot. The server blocks double
+                            bookings.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/PaymentByRazerPay.png" data-alt="Razorpay payment">
+                        <div class="n">Pay</div>
+                        <h3>Pay your way</h3>
+                        <p>UPI, card or netbanking through Razorpay, or pay at the salon. Slots are held for 10 minutes
+                            while guests pay.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/bookingConfirm.png" data-alt="Booking confirmation">
+                        <div class="n">Confirm</div>
+                        <h3>Confirmed the moment payment clears</h3>
+                        <p>A reference, a confirmation screen and a push notification, once the payment is verified on
+                            the server.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/pass.png" data-alt="QR pass">
+                        <div class="n">Arrive</div>
+                        <h3>A pass that checks them in</h3>
+                        <p>A signed QR pass with live status, so guests see checked in, in service and completed as it
+                            happens.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/rewards.png" data-alt="Rewards">
+                        <div class="n">Return</div>
+                        <h3>Points that bring them back</h3>
+                        <p>Guests earn points on every completed visit and move up tiers, with reviews only from
+                            verified visits.</p>
+                    </article>
+                    <article class="fi" data-src="screenshots/Admincheckin.png" data-alt="Reception check-in">
+                        <div class="n">Reception</div>
+                        <h3>Check-in for your team</h3>
+                        <p>Staff scan the pass or enter the code. Used, expired or too-early passes are rejected.</p>
+                    </article>
+                </div>
+                <div class="feat-stage">
+                    <div class="phone">
+                        <div class="bezel">
+                            <div class="screen" id="fscreen">
+                                <div class="island"></div>
+                                <div class="ph">Screenshot</div>
+                                <div class="homebar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how" style="padding-top:0">
+        <div class="wrap">
+            <div class="intro rv">
+                <h2>From booking to <em>checkout</em></h2>
+            </div>
+            <div class="flow rv" id="flow">
+                <div class="step"><b>1</b>
+                    <h3>Guest books</h3>
+                    <p>Chooses services, stylist, date and time, then pays online or at the salon.</p>
+                </div>
+                <div class="step"><b>2</b>
+                    <h3>Guest arrives</h3>
+                    <p>Shows the QR pass. Reception scans it and the guest is checked in.</p>
+                </div>
+                <div class="step"><b>3</b>
+                    <h3>Team serves</h3>
+                    <p>Staff start and complete the service from the live queue.</p>
+                </div>
+                <div class="step"><b>4</b>
+                    <h3>Guest returns</h3>
+                    <p>They rate the visit, earn points and rebook in one tap.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="trust">
+        <div class="wrap">
+            <div class="intro rv">
+                <h2>Built so the numbers are <em>always right</em></h2>
+                <p>The app never decides prices or payment success. The server does.</p>
+            </div>
+            <div class="tg rv" id="tg">
+                <div><svg viewBox="0 0 24 24">
+                        <rect x="4" y="5" width="16" height="15" rx="2" />
+                        <path d="M8 3v4M16 3v4M4 10h16" />
+                    </svg><strong>No double bookings</strong><span>The database blocks two guests for the same stylist
+                        at the same time.</span></div>
+                <div><svg viewBox="0 0 24 24">
+                        <path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10l7 6" />
+                    </svg><strong>Server-side pricing</strong><span>Totals, coupons and GST are calculated on the
+                        server, not in the app.</span></div>
+                <div><svg viewBox="0 0 24 24">
+                        <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" />
+                        <path d="M8.5 12l2.5 2.5 4.5-5" />
+                    </svg><strong>Verified payments</strong><span>Every payment is signature-checked, with a webhook as
+                        backup.</span></div>
+                <div><svg viewBox="0 0 24 24">
+                        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 14v6h-3" />
+                    </svg><strong>Signed QR passes</strong><span>Single use, time-limited and only accepted from your
+                        staff accounts.</span></div>
+                <div><svg viewBox="0 0 24 24">
+                        <rect x="5" y="11" width="14" height="9" rx="2" />
+                        <path d="M8 11V8a4 4 0 018 0v3" />
+                    </svg><strong>Private by design</strong><span>Guests can only ever see their own data, and can
+                        delete their account in the app.</span></div>
+                <div><svg viewBox="0 0 24 24">
+                        <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />
+                    </svg><strong>Real ratings only</strong><span>Stylist ratings come from completed, verified
+                        visits.</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="wrap">
+            <div class="intro rv">
+                <h2>Questions, <em>answered</em></h2>
+            </div>
+            <div class="faq rv">
+                <details>
+                    <summary>Can guests pay at the salon?</summary>
+                    <p>Yes. At checkout guests choose between paying online through Razorpay or paying at the salon
+                        after their service.</p>
+                </details>
+                <details>
+                    <summary>How does check-in work?</summary>
+                    <p>Every confirmed booking has a signed QR pass. Your reception scans it from the staff screen, or
+                        types the code if the camera is not handy.</p>
+                </details>
+                <details>
+                    <summary>What happens if two guests pick the same slot?</summary>
+                    <p>The first booking wins. The server rejects the second one and the guest is asked to pick another
+                        time.</p>
+                </details>
+                <details>
+                    <summary>Can guests delete their data?</summary>
+                    <p>Yes. Guests can delete their account from the profile screen, which removes their bookings,
+                        reviews and points.</p>
+                </details>
+                <details>
+                    <summary>Is there an iOS app?</summary>
+                    <p>The app is built for Android first. iOS is on the roadmap.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section class="final" id="demo">
+        <div class="wrap rv">
+            <h2>Bring your salon online in a week</h2>
+            <p>Tell us about your studios and stylists and we will show you the app with your services.</p>
+            <a class="btn gold" href="mailto:shikhar11x@gmail.com?subject=BookMyGroom%20demo">Request a demo</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="wrap">
+            <div class="footer-main">
+                <a class="footer-brand" href="#top" aria-label="BookMyGroom home"><img class="footer-mark"
+                        src="screenshots/logo_mark.png" alt=""><span
+                        class="footer-brand-copy"><strong>BookMyGroom</strong><small>Salon appointments, made
+                            simple.</small></span></a>
+                <div class="footer-links">
+                    <a class="footer-link" href="https://shikhar11x.github.io/bookmygroom/privacy">Privacy policy</a>
+                    <a class="footer-link" href="mailto:shikhar11x@gmail.com">shikhar11x@gmail.com</a>
+                    <span class="made-by"><span class="made-by-label">Made by</span><a
+                            href="https://github.com/shikhar11x" target="_blank" rel="noopener noreferrer"><img
+                                src="https://github.com/shikhar11x.png" alt=""><span>shikhar11x</span></a></span>
+                </div>
+            </div>
+            <div class="footer-bottom"><span>© 2026 BookMyGroom. All rights reserved.</span><span>Designed for a more
+                    effortless salon experience.</span></div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
+            var $ = function (s) { return document.querySelector(s) }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)) };
+
+            // ticker
+            var words = ['Online booking', 'Razorpay payments', 'QR check-in', 'Live queue', 'Push reminders', 'Verified reviews', 'Loyalty points'];
+            var row = words.map(function (w) { return '<span>' + w + '</span><i>◆</i>' }).join('');
+            $('#tk').innerHTML = row + row;
+
+            // nav, progress bar, hero parallax
+            var nav = $('#nav'), bar = $('#bar'), hps = $$('.hp');
+            function onScroll() {
+                var y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+                nav.classList.toggle('solid', y > 40);
+                bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+                if (!reduce && y < 900) { hps.forEach(function (h, i) { h.style.setProperty('--py', (y * (i ? -.06 : .05)) + 'px') }) }
+            }
+            addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+            // reveal
+            var rv = $$('.rv');
+            if ('IntersectionObserver' in window && !reduce) {
+                var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }) }, { threshold: .15 });
+                rv.forEach(function (el) { io.observe(el) });
+            } else rv.forEach(function (el) { el.classList.add('in') });
+
+            // hero spotlight + phone tilt
+            var hero = $('.hero'), stage = $('#stage'), phones = $$('#stage .phone');
+            if (!reduce && fine) {
+                hero.addEventListener('mousemove', function (e) { var r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px') });
+                var raf = 0;
+                stage.addEventListener('mousemove', function (ev) {
+                    var r = stage.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+                    cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(function () { phones.forEach(function (p, i) { var k = i ? 1 : .6; p.style.setProperty('--ry', (x * 14 * k) + 'deg'); p.style.setProperty('--rx', (-y * 10 * k) + 'deg') }) });
+                });
+                stage.addEventListener('mouseleave', function () { phones.forEach(function (p) { p.style.setProperty('--ry', '0deg'); p.style.setProperty('--rx', '0deg') }) });
+                // magnetic gold buttons
+                $$('.btn.gold,.btn.line').forEach(function (b) {
+                    b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .18) + 'px,' + ((e.clientY - r.top - r.height / 2) * .28) + 'px)' });
+                    b.addEventListener('mouseleave', function () { b.style.transform = '' });
+                });
+            }
+
+            // sticky showcase: build phone images, switch with scroll
+            var items = $$('.fi'), fs = $('#fscreen'), imgs = [];
+            items.forEach(function (it, i) {
+                var s = it.dataset.src, a = it.dataset.alt;
+                var im = document.createElement('img'); im.src = s; im.alt = a; im.onerror = function () { im.remove() }; fs.insertBefore(im, fs.querySelector('.homebar')); imgs.push(im);
+                var m = document.createElement('div'); m.className = 'mshot';
+                m.innerHTML = '<div class="phone"><div class="bezel"><div class="screen"><div class="island"></div><div class="ph">' + a + '</div><img src="' + s + '" alt="' + a + '" onerror="this.remove()"></div></div></div>';
+                it.appendChild(m);
+            });
+            function show(i) { items.forEach(function (it, k) { it.classList.toggle('on', k === i) }); imgs.forEach(function (im, k) { im.classList.toggle('on', k === i) }) }
+            show(0);
+            if ('IntersectionObserver' in window) {
+                var fo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) show(items.indexOf(e.target)) }) }, { rootMargin: '-45% 0px -45% 0px' });
+                items.forEach(function (it) { fo.observe(it) });
+            }
+
+            // trust cards: glow follows the pointer
+            $$('#tg div').forEach(function (d) { d.addEventListener('mousemove', function (e) { var r = d.getBoundingClientRect(); d.style.setProperty('--x', (e.clientX - r.left) + 'px'); d.style.setProperty('--y', (e.clientY - r.top) + 'px') }) });
+        })();
+    </script>
+</body>
+
+</html>
