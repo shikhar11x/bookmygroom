@@ -6,9 +6,12 @@
 
 **Premium unisex salon booking app, built with Flutter and Supabase.**
 
+[![Website](https://img.shields.io/badge/Website-bookmygroom--landingpage.vercel.app-C9A96E?logo=vercel&logoColor=white)](https://bookmygroom-landingpage.vercel.app/)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase)](https://supabase.com)
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)](#)
+
+[Website](https://bookmygroom-landingpage.vercel.app/) · [Privacy policy](https://shikhar11x.github.io/bookmygroom/privacy) · [Report an issue](https://github.com/shikhar11x/bookmygroom/issues)
 
 </div>
 
@@ -18,25 +21,37 @@
 
 BookMyGroom lets guests discover services, book a stylist, pay online or at the salon, and check in with a signed QR pass. Studio staff manage the live queue from the same app. All sensitive logic (pricing, conflicts, payments, check-in) runs on the server, never trusting the client.
 
+Product page: **https://bookmygroom-landingpage.vercel.app/**
+
 ## Screenshots
 
-| Home | Explore | Booking | Pass |
+| Home | Explore | Choose stylist and time | Booking time slots |
 |---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Explore](docs/screenshots/explore.png) | ![Booking](docs/screenshots/booking.png) | ![Pass](docs/screenshots/pass.png) |
+| ![Home](docs/screenshots/home.png) | ![Explore](docs/screenshots/explore.png) | ![Appointment](docs/screenshots/appointment.png) | ![Time slots](docs/screenshots/BookingTimeSlot.png) |
+
+| Payment | Booking confirmed | QR pass | Rewards |
+|---|---|---|---|
+| ![Payment](docs/screenshots/PaymentByRazerPay.png) | ![Confirmed](docs/screenshots/bookingConfirm.png) | ![Pass](docs/screenshots/pass.png) | ![Rewards](docs/screenshots/rewards.png) |
+
+| Reception check-in | Check-in passcode |
+|---|---|
+| ![Check-in](docs/screenshots/Admincheckin.png) | ![Passcode](docs/screenshots/admincheckinPasscode.png) |
 
 ## Features
 
 **Guests**
 - Onboarding, email sign up and sign in
+- Floating pill navigation: Home, Explore, Bookings, Rewards, Profile
 - Browse 8 service categories, search, multi-select with live total price and duration
 - Service details and stylist profiles with verified ratings
 - Booking flow: stylist (or any available), date, time slot
 - Checkout with coupons, 18% GST breakdown, pay online (Razorpay) or at the salon
 - Signed QR appointment pass with live status (confirmed, checked in, in service, completed) and queue position
-- Push notifications for confirmation, check-in, service start, "you're next", reminder one hour before, and review request
+- Push notifications for confirmation, check-in, service start, "you're next", a reminder one hour before, and a review request
 - Reviews with separate service and stylist ratings, optional comment and photo
 - Loyalty points and tiers
 - Upcoming visit card and one-tap "Book again"
+- In-app legal pages: Privacy Policy, Terms and Conditions, Cancellation and Refund Policy, Help and Support
 - In-app account deletion
 
 **Studio staff**
@@ -51,6 +66,7 @@ BookMyGroom lets guests discover services, book a stylist, pay online or at the 
 | Backend | Supabase (Postgres, Auth, Realtime, Storage, Edge Functions, pg_cron, pg_net) |
 | Payments | Razorpay (order, signature verification, webhook) |
 | Notifications | Firebase Cloud Messaging (HTTP v1) |
+| Website | Static HTML, CSS and JS, hosted on Vercel |
 | Design | Playfair Display and Inter, ink, ivory and champagne palette |
 
 ## Architecture
@@ -77,15 +93,18 @@ Key guarantees:
 
 ```
 lib/
-  core/        theme, router, shared widgets, services, utils
+  core/        theme, router (including the pill navbar), shared widgets, services, utils
   data/        models and mock catalog data
   features/
     auth/ onboarding/ home/ explore/ booking/
-    appointments/ reviews/ rewards/ profile/
+    appointments/ reviews/ rewards/ profile/ legal/
 supabase/
   00x_*.sql    ordered migrations
   functions/   Edge Functions (Deno)
-docs/          privacy policy
+docs/
+  privacy.md   privacy policy (GitHub Pages)
+  landing/     product page source
+  screenshots/ app screenshots used in this README and the website
 ```
 
 ## Getting started
@@ -146,11 +165,30 @@ flutterfire configure --project=YOUR_FIREBASE_PROJECT --platforms=android --andr
 flutter run --dart-define-from-file=env.json
 ```
 
+To avoid typing the flag every time, add it to `.vscode/launch.json`:
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "bookmygroom",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--dart-define-from-file=env.json"]
+    }
+  ]
+}
+```
+
 ### Make an account staff
 ```sql
 insert into public.staff (user_id)
 select id from auth.users where email = 'you@example.com';
 ```
+
+## Legal pages
+
+The in-app Privacy Policy, Terms and Conditions, Cancellation and Refund Policy and Help screens read from `lib/features/legal/legal_content.dart`. Set `kBusinessName`, `kSupportEmail` and `kJurisdiction` at the top of that file before release, and have the text reviewed by a legal professional. Keep `docs/privacy.md` in sync with the in-app privacy text, since the Play Store listing links to it.
 
 ## Testing
 ```bash
@@ -166,9 +204,15 @@ Create an upload keystore, add `android/key.properties` (git-ignored), then:
 ```bash
 flutter build appbundle --release --dart-define-from-file=env.json
 ```
+Builds made without `--dart-define-from-file=env.json` show a "Supabase keys missing" screen.
+
+## Website
+
+The product page lives at https://bookmygroom-landingpage.vercel.app/ and is a static site (no build step). To update it, edit the HTML, replace screenshots in `docs/screenshots/`, and redeploy on Vercel.
 
 ## Security
 - Secrets live only in Supabase secrets and git-ignored files.
+- Never commit `env.json`, `supabase/.env.secrets`, `android/key.properties`, keystores or database backups.
 - Report vulnerabilities privately to [your email].
 
 ## Roadmap
