@@ -432,30 +432,6 @@
             z-index: 9
         }
 
-        .island {
-            position: absolute;
-            top: calc(var(--w)*.05);
-            left: 50%;
-            translate: -50% 0;
-            width: 30%;
-            height: calc(var(--w)*.075);
-            background: #000;
-            border-radius: 20px;
-            z-index: 10
-        }
-
-        .island::after {
-            content: "";
-            position: absolute;
-            right: 12%;
-            top: 50%;
-            translate: 0 -50%;
-            width: 18%;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #2a3a5a, #05070d)
-        }
-
         .homebar {
             position: absolute;
             bottom: 1.8cqw;
@@ -1193,7 +1169,6 @@
                     <div class="phone" style="--r:-6deg">
                         <div class="bezel">
                             <div class="screen">
-                                <div class="island"></div>
                                 <div class="mock">
                                     <div class="sb"><span>9:41</span><i></i></div>
                                     <div class="eyebrow">GOOD MORNING</div>
@@ -1214,7 +1189,6 @@
                     <div class="phone" style="--r:5deg">
                         <div class="bezel">
                             <div class="screen">
-                                <div class="island"></div>
                                 <div class="ph">Booking time slots</div>
                                 <div class="homebar"></div>
                                 <img src="screenshots/BookingTimeSlot.png" alt="BookMyGroom booking time slots"
@@ -1285,7 +1259,6 @@
                     <div class="phone">
                         <div class="bezel">
                             <div class="screen" id="fscreen">
-                                <div class="island"></div>
                                 <div class="ph">Screenshot</div>
                                 <div class="homebar"></div>
                             </div>
@@ -1473,7 +1446,7 @@
                 var s = it.dataset.src, a = it.dataset.alt;
                 var im = document.createElement('img'); im.src = s; im.alt = a; im.onerror = function () { im.remove() }; fs.insertBefore(im, fs.querySelector('.homebar')); imgs.push(im);
                 var m = document.createElement('div'); m.className = 'mshot';
-                m.innerHTML = '<div class="phone"><div class="bezel"><div class="screen"><div class="island"></div><div class="ph">' + a + '</div><img src="' + s + '" alt="' + a + '" onerror="this.remove()"></div></div></div>';
+                m.innerHTML = '<div class="phone"><div class="bezel"><div class="screen"><div class="ph">' + a + '</div><img src="' + s + '" alt="' + a + '" onerror="this.remove()"></div></div></div>';
                 it.appendChild(m);
             });
             function show(i) { items.forEach(function (it, k) { it.classList.toggle('on', k === i) }); imgs.forEach(function (im, k) { im.classList.toggle('on', k === i) }) }

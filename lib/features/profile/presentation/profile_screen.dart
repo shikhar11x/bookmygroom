@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,6 +12,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../booking/application/checkout_providers.dart';
+import '../../legal/legal_content.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -186,6 +187,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Divider(),
             ],
             const SizedBox(height: AppSpacing.lg),
+            Text('About and legal', style: theme.textTheme.titleLarge),
+            for (final d in legalDocs)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(d.slug == 'support' ? 'Help & Support' : d.title),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(AppRoutes.legalPath(d.slug)),
+              ),
+            const Divider(),
             AppButton(
               label: 'Sign out',
               variant: AppButtonVariant.secondary,

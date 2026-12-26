@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +15,7 @@ import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/explore/presentation/service_detail_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/stylist_screen.dart';
+import '../../features/legal/legal_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/rewards/presentation/rewards_screen.dart';
@@ -39,6 +40,7 @@ abstract class AppRoutes {
   static String stylistPath(String id) => '/stylist/$id';
   static String confirmedPath(String id) => '/confirmed/$id';
   static String passPath(String id) => '/pass/$id';
+  static String legalPath(String slug) => '/legal/$slug';
 }
 
 CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
@@ -65,6 +67,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.home,
     refreshListenable: refresh,
     redirect: (context, state) {
+      if (state.matchedLocation.startsWith('/legal/')) return null;
+
       final signedIn = ref.read(currentUserProvider) != null;
       final seen = ref.read(onboardingProvider);
       final loc = state.matchedLocation;
@@ -90,6 +94,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         pageBuilder: (c, s) => _fadePage(s, const LoginScreen()),
+      ),
+      GoRoute(
+        path: '/legal/:slug',
+        pageBuilder: (c, s) =>
+            _fadePage(s, LegalScreen(slug: s.pathParameters['slug']!)),
       ),
       GoRoute(
         path: AppRoutes.booking,

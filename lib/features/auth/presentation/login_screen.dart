@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
@@ -175,6 +177,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               label: _isSignUp ? 'Create account' : 'Sign in',
               isLoading: _loading,
               onPressed: _submit,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'By continuing you agree to our ',
+                  style: theme.textTheme.bodySmall,
+                ),
+                GestureDetector(
+                  onTap: () => context.push(AppRoutes.legalPath('terms')),
+                  child: Text(
+                    'Terms',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.underline,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+                Text(' and ', style: theme.textTheme.bodySmall),
+                GestureDetector(
+                  onTap: () => context.push(AppRoutes.legalPath('privacy')),
+                  child: Text(
+                    'Privacy Policy',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.underline,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.sm),
             Center(
